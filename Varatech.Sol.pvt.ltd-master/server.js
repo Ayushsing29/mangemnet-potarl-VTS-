@@ -209,6 +209,7 @@ app.get('/api/db-status', (req, res) => {
   res.json({
     readyState: mongoose.connection.readyState,
     error: mongoose.connectionError?.message || null,
+    mongoEnv: process.env.MONGODB_URI ? process.env.MONGODB_URI.slice(0, 18) : null,
   });
 });
 
