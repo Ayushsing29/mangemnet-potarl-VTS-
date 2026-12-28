@@ -16,7 +16,7 @@
     "express-session": "^1.19.0",
     "mongoose": "^9.13.6",
     "multer": "^2.5.0",
-    "pdfkit": "^0.21.0",
+    "pdfkit": "0.17.2",
     "serverless-http": "^4.0.0"
   },
   "devDependencies": {
