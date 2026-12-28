@@ -6,7 +6,10 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/dcr-ap
 
 mongoose.connect(MONGODB_URI)
   .then(() => console.log('MongoDB connected:', MONGODB_URI))
-  .catch(err => { console.error('MongoDB connection error:', err.message); process.exit(1); });
+  .catch(err => {
+    console.error('MongoDB connection error:', err.message);
+    if (!process.env.AWS_LAMBDA_FUNCTION_NAME) process.exit(1);
+  });
 
 // ── Shared sub-fields ──────────────────────────────────────────────────────
 const audit = {
