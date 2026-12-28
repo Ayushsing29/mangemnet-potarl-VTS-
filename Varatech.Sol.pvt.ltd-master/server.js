@@ -8,6 +8,9 @@ const bcrypt  = require('bcryptjs');
 const { Category, Option, Planning, Dcr, Voucher, nextNumber, seedIfEmpty } = require('./mongoose');
 
 const app = express();
+app.post('/api/debug-body', express.raw({ type: '*/*' }), (req, res) => {
+  res.json({ body: req.body.toString('utf8') });
+});
 app.use(express.json());
 app.use((req, res, next) => {
   res.set('Cache-Control', 'no-store');
