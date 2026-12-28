@@ -1,0 +1,82 @@
+* { box-sizing:border-box }
+body {
+  margin:0; padding:clamp(16px,4vw,56px); min-height:100vh; min-height:100svh;
+  display:grid; place-items:center; color:#141414; font:16px/1.5 "Segoe UI",system-ui,sans-serif;
+  background:radial-gradient(ellipse at top left,#ffdfbd,transparent 66%),#f7f6f4;
+}
+.panel,.notice {
+  width:min(100%,960px); background:white; border-radius:24px; overflow:hidden;
+  box-shadow:0 24px 72px #17100622,0 3px 10px #17100608;
+}
+.panel { display:grid; grid-template-columns:45% 55% }
+aside {
+  background:linear-gradient(125deg,#141414,#232120); color:white;
+  padding:32px 10% 0; display:flex; flex-direction:column;
+}
+.brand { display:flex; align-items:center; gap:12px; font-weight:650; font-size:18px }
+
+h2 { margin:30px 0 14px; font-size:clamp(32px,4vw,46px); letter-spacing:-.04em; line-height:1.08 }
+p { margin:6px 0 0; color:#5d5854 }
+aside p { color:#d9d6d3; max-width:280px }
+.drawing { width:125%; margin:auto -12.5% 0; padding-top:20px }
+section,.notice { padding:clamp(30px,5vw,64px); align-self:center }
+h1 { margin:0; letter-spacing:-.04em; line-height:1.2; font-size:34px }
+fieldset,legend { border:0; margin:0; padding:0; min-width:0 }
+fieldset { margin-top:30px }
+label,legend,button { font-weight:600; font-size:15px }
+form>label { display:block; margin-top:20px }
+.roles { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:8px }
+.roles label {
+  cursor:pointer; display:flex; align-items:center; justify-content:center; gap:9px;
+  min-height:52px; border:1px solid #d9d5d1; border-radius:10px;
+}
+.roles label:hover { background:#fff9f2 }
+.roles label:has(:checked) { border-color:#d65600; background:#fff0df; color:#a43d00; box-shadow:inset 0 0 0 1px #d65600 }
+input[type=radio] { margin:0; accent-color:#d65600; width:17px; height:17px }
+input:not([type=radio]) {
+  width:100%; height:50px; border:1px solid #d9d5d1; border-radius:10px;
+  padding:0 14px; font:inherit; color:inherit; margin-top:7px;
+}
+:focus-visible { outline:3px solid #d65600; outline-offset:2px }
+.password { position:relative }
+#password { padding-right:72px }
+button { font-family:inherit; cursor:pointer; border:0; background:transparent; color:#a43d00 }
+#toggle-pwd { position:absolute; right:5px; bottom:5px; height:40px; width:62px }
+.primary {
+  width:100%; margin-top:28px; color:white; background:#a43d00; border-radius:10px;
+  height:52px; font-size:16px; display:flex; align-items:center; justify-content:center; gap:12px;
+}
+.primary span { font-size:22px }
+.primary:hover { background:#7e2c00 }
+button:disabled { opacity:.7; cursor:wait }
+#login-msg:not(:empty) { color:#ac2538; margin-top:14px; font-size:14px }
+.notice { max-width:480px }
+.notice p { margin-top:16px }
+@media(max-width:760px) {
+  .panel { grid-template-columns:100%; max-width:480px }
+  aside { padding:22px 7% }
+  .drawing,.intro { display:none }
+  section,.notice { padding:32px 7% }
+  h1 { font-size:28px }
+  .brand { font-size:16px }
+  .roles { gap:8px }
+  .roles label { font-size:14px; gap:5px }
+}
+
+.account-link { text-align:center; margin-top:20px; font-size:15px }
+.account-link a,.signup strong { color:#a43d00; font-weight:650 }
+.signup { padding:clamp(22px,4vw,40px); width:min(100%,510px) }
+.signup h1 { margin-top:12px }
+.signup label { margin-top:14px }
+.registered { background:#fff0df; color:#a43d00; padding:12px; border-radius:10px; overflow-wrap:anywhere }
+
+.language-choice { display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-bottom:20px }
+.language-choice label { color:#5d5854; font-size:14px }
+.language-choice select { background:#fff8f1; border:1px solid #e4c7ae; border-radius:8px; padding:7px 10px; color:#682b00; font:600 15px "Segoe UI",system-ui,sans-serif; cursor:pointer }
+.panel section { min-width:0; padding-block:clamp(22px,3vw,40px) }
+.panel .intro h2 { line-height:1.2; overflow-wrap:anywhere }
+.panel .roles label { min-width:0; overflow-wrap:anywhere }
+.panel .roles input { flex-shrink:0 }
+.panel #toggle-pwd { width:68px }
+.panel #password { padding-right:78px }
+@media(max-width:380px) { .panel .roles { grid-template-columns:1fr } }

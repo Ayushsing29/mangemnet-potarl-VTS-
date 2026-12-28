@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 266" aria-hidden="true" fill="none" stroke="#ff9a42" stroke-width="1">
+      <defs>
+        <g id="floor">
+          <path fill="#492d1b" d="M0 0l70 -33 86 39 -70 34Z"/>
+          <path fill="#87400e" d="M0 0v23l86 40V40Z"/>
+          <path fill="#2b211c" d="M86 40v23l70 -34V6Z"/>
+          <path opacity=".6" d="M14 7v22m15 -15v22m14 -16v23m14 -16v22m15 -15v22m28 -23v22m14 -29v22m14 -29v22m14 -29v22"/>
+        </g>
+      </defs>
+      <path opacity=".45" d="M0 145l255 121M0 190l160 76M460 118L151 266M460 168L255 266M45 0v257M393 25v241M0 215h460M0 109h460" stroke-dasharray="4 5"/>
+      <path d="M10 150L224 49l225 104 -214 105Z" fill="#32271e"/>
+      <g transform="translate(190 126)">
+        <use href="#floor"/><use href="#floor" y="-23"/><use href="#floor" y="-46"/><use href="#floor" y="-69"/><use href="#floor" y="-92"/>
+        <path d="M30 2l40 -18 53 23 -39 19Z" fill="#ff790d"/>
+      </g>
+      <g transform="translate(79 147)"><use href="#floor"/><use href="#floor" y="-23"/><use href="#floor" y="-46"/></g>
+      <path d="M66 184l158 73 169 -81M278 202l46 21m-32 -28 46 21m-32 -28 46 21"/>
+      <g fill="#ffdab1"><circle cx="45" cy="109" r="3"/><circle cx="393" cy="215" r="3"/></g>
+    </svg>

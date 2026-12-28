@@ -1,0 +1,43 @@
+#daily-planning { max-width:1100px; margin:auto }
+#daily-planning .date-bar,.daily-actions { display:flex; align-items:center; gap:12px; flex-wrap:wrap; justify-content:space-between }
+.date-bar { background:#171717; padding:16px 20px; color:white; border-radius:12px; font-weight:600 }
+#plan-date { margin-left:8px; color:#161616; border:0; font-size:16px; cursor:pointer }
+#plan-total { color:#ffb16d }
+#daily-planning p { margin:14px 0; color:#534c47 }
+#previous-plans details { padding:12px; background:#fff0df; margin-bottom:16px; border-radius:8px }
+#previous-plans summary { cursor:pointer }
+.daily-table { background:#fff; border:1px solid #ddd8d2; border-radius:12px; overflow:hidden }
+.daily-table table { width:100%; border-collapse:collapse }
+.daily-table :is(th,td) { text-align:left; padding:12px 18px; border-bottom:1px solid #eee9e4 }
+.daily-table thead { background:#fff0df }
+.daily-table tbody th { width:32%; overflow-wrap:anywhere }
+.daily-table small { display:block; font-weight:400; color:#625953 }
+.daily-table input { width:100%; min-width:0 }
+.daily-actions { justify-content:flex-end; margin-top:16px; position:sticky; bottom:0; background:var(--bg); padding:12px 0 }
+#daily-planning #plan-message { text-align:right; color:#973900; font-weight:600 }
+@media(max-width:850px) {
+  .daily-table thead { display:none }
+  .daily-table :is(table,tbody) { display:block }
+  .daily-table tr { display:grid; grid-template-columns:minmax(0,1fr); padding:12px; gap:8px; border-bottom:1px solid #ddd8d2 }
+  .daily-table tbody :is(th,td,td:last-child) { display:block; width:100%; padding:0; border:none }
+  .daily-table tbody th { grid-column:1/-1 }
+  .daily-table td::before { display:block; margin-bottom:4px; font-size:12px; font-weight:600 }
+  .daily-table td:nth-child(2)::before { content:'Location' }
+  .daily-actions select { padding:9px; flex:auto }
+  #plan-date { display:block; margin:4px 0 0 }
+}
+
+dialog.plan-dialog { width:min(950px,96vw); max-height:92vh; padding:clamp(12px,3vw,26px); background:var(--bg) }
+.plan-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:18px }
+.plan-heading h1 { margin:0 }
+.old-badge-planned { background:#d1e7dd; color:#0a5c2e }
+.old-badge-unplanned { background:#ece9e5; color:#534c47 }
+#plan-count { font-size:13px; color:var(--brand); font-weight:600 }
+
+#plan-action { padding:10px 32px 10px 14px; border:1px solid #e87816; background:#fff5eb; color:#823700; font-weight:600; cursor:pointer }
+#plan-review { background:#fff9f2; border:1px solid #ffa950; border-radius:12px; padding:18px; margin:16px 0 }
+#plan-review .plan-heading { flex-wrap:wrap; gap:12px; margin:0 }
+#plan-review h2 { font-size:17px; margin:0 }
+#plan-review ul { max-height:230px; overflow:auto; padding-left:20px; overflow-wrap:anywhere }
+#plan-review li { margin:6px 0 }
+#plan-review p { color:#80410c }

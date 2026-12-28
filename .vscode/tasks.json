@@ -1,0 +1,18 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run DCR app",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"--prefix",
+				".\\Varatech.Sol.pvt.ltd-master",
+				"start"
+			],
+			"isBackground": true,
+			"problemMatcher": [],
+			"group": "build"
+		}
+	]
+}

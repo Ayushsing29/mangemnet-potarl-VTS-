@@ -1,0 +1,27 @@
+{
+  "name": "dcr-app",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "test": "mocha --timeout 60000 --reporter mochawesome --reporter-options reportDir=reports,reportFilename=test-report,html=true,json=false test/**/*.test.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^18.0.10",
+    "express": "^4.21.2",
+    "express-session": "^1.19.0",
+    "mongoose": "^9.13.6",
+    "multer": "^2.5.0",
+    "pdfkit": "^0.21.0"
+  },
+  "devDependencies": {
+    "chromedriver": "^159.0.3",
+    "mocha": "^12.0.3",
+    "mochawesome": "^8.1.1",
+    "selenium-webdriver": "^4.51.0"
+  }
+}

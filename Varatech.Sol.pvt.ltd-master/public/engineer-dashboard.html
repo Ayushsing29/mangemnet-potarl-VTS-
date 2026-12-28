@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Engineer Dashboard · Vrata Tech Solutions</title>
+<link rel="stylesheet" href="/assets/history.css">
+<script defer src="/assets/logout.js"></script>
+<script defer src="/assets/history.js"></script>
+<link rel="stylesheet" href="/assets/brand.css">
+<link rel="stylesheet" href="/assets/engineer-home.css">
+<script src="/assets/engineer-home.js"></script>
+</head>
+<body>
+<header><div><img class="company-logo" src="/assets/vratatech.jpeg" width="474" height="183" alt="Arvind Mafatlal Group - VrataTech"><button id="logout">Log out</button></div></header>
+<main>
+  <p id="identity"></p>
+  <h1>Engineer Dashboard</h1>
+  <nav aria-label="Forms"><a href="#home">Home</a><a href="#dcr">DCR</a><a href="#vouchers">Vouchers</a><a href="#planning">My Planning</a></nav>
+  <p role="alert" id="error"></p>
+  <div id="overview" hidden></div>
+  <div id="workspace" hidden>
+    <div class="switch"><h2 id="heading"></h2><button id="switch"></button></div>
+    <form id="dcr-form" method="post" hidden>
+      <label>Date *<input name="date" type="date" required></label>
+      <label>Status *<select name="status" required></select></label>
+      <label>Location *<input name="location" required></label>
+      <label>Customer<input name="customer_name"></label>
+      <label>Left house<input name="left_house_time" type="time"></label>
+      <label>Reached home<input name="reached_home" type="time"></label>
+      <label>Time spent<input name="time_spent" placeholder="e.g. 3 hours"></label>
+      <label>Team members<input name="team_member"></label>
+      <label class="wide">Work details<textarea name="work_detail" rows="2"></textarea></label>
+      <label class="wide">Description *<textarea name="description" required rows="2"></textarea></label>
+      <button type="submit">Save DCR</button>
+    </form>
+    <form id="vouchers-form" method="post" hidden>
+      <p class="wide">Save your DCR for the expense date before submitting a voucher.</p>
+      <label>Expense date *<input name="date" type="date" required></label>
+      <label>Project name *<input name="project_name" required></label>
+      <label>Expense head *<select name="expense_head" required><option value="">Choose expense head</option></select></label>
+      <label>Amount method *<select name="vehicle_type" required>
+        <option value="">Choose method</option><option value="manual">Enter amount</option>
+        <option value="Car">Car · ₹8/km</option><option value="Bike">Bike · ₹3/km</option>
+      </select></label>
+      <label>Distance travelled (km) *<input name="distance_km" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="Enter distance in km" required></label>
+      <label>Amount (₹) *<input name="amount" type="number" min="0.01" step="0.01" required readonly></label>
+      <label>Bill available? *<select name="bill_available" required>
+        <option value="">Choose Yes or No</option><option value="true">Yes</option><option value="false">No</option>
+      </select></label>
+      <label class="wide" hidden>Bill (PDF, JPG or PNG, up to 10 MB) *
+        <input name="bill" type="file" accept=".pdf,.jpg,.jpeg,.png" required disabled>
+      </label>
+      <label class="wide">Description *<textarea name="description" rows="3" required></textarea></label>
+      <button type="submit">Submit voucher</button>
+    </form>
+    <p id="feedback" role="status"></p>
+    <section id="history" hidden>
+      <p id="message" role="status"></p>
+      <section id="records" aria-label="Records"></section>
+      <footer hidden>
+        <button id="prev">Previous</button><span id="page"></span><button id="next">Next</button>
+      </footer>
+    </section>
+  </div>
+</main>
+</body>
+</html>

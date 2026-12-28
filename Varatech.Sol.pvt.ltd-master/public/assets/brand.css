@@ -1,0 +1,47 @@
+:root {
+  --orange: #ff821c;
+  --black: #111;
+  --orange-hover: #ff9b44;
+}
+.company-logo {
+  display: block;
+  width: min(100%, 242px);
+  height: auto;
+  border-radius: 9px;
+  background: white;
+}
+aside .company-logo { width: min(100%, 285px) }
+.signup .company-logo { margin: 0 auto 12px }
+.signup { border-top: 6px solid var(--orange) }
+.panel aside { border-bottom: 5px solid var(--orange) }
+nav .brand { padding: 0 0 16px }
+nav .brand .company-logo { width: 100% }
+.vcard-header .company-logo { margin: auto }
+header { background: var(--black); border-bottom: 4px solid var(--orange) }
+header div { padding: 10px 0 }
+header .company-logo { width: min(54vw, 205px) }
+#logout { color: white; background: var(--black); border: 1px solid var(--orange) }
+#logout:hover { background: #382213; color: var(--orange-hover) }
+nav a.on, .primary, .btn-primary, form button.primary, form button[type=submit]:not(.btn-danger) {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--black);
+  font-weight: 700;
+}
+.primary:hover, .btn-primary:hover:not(:disabled), form button[type=submit]:not(:disabled):hover {
+  background: var(--orange-hover);
+  border-color: var(--orange-hover);
+  color: var(--black);
+}
+nav [aria-current], .vtab-btn.active { border-bottom-color: var(--orange); color: var(--black) }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: #cf5600 }
+@media (max-width:760px) {
+  aside .company-logo { margin: auto; width: min(100%, 208px) }
+  .panel aside { padding: 14px 7% }
+}
+@media (max-width:700px) {
+  nav .brand { width: 100%; padding: 0; margin: 0; border: none }
+  nav .brand .company-logo { width: min(100%, 185px); margin: auto }
+  #nav-links { display: flex; flex-wrap: wrap; gap: 2px }
+  nav #logout { margin-left: auto }
+}.vcard-header { text-align:center }

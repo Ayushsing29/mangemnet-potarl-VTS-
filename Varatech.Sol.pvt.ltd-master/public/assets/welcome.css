@@ -1,0 +1,40 @@
+.welcome { max-width:1200px; margin:20px auto; font:15px/1.5 "Segoe UI",system-ui,sans-serif; color:#171717 }
+.welcome a { text-decoration:none; font-weight:600; color:#983900 }
+.welcome-hero {
+  padding:clamp(24px,4vw,46px); border-radius:18px; color:#fff;
+  background:linear-gradient(95deg,#131313 25%,transparent 75%),url('/assets/skyline.svg') right bottom / auto 98% no-repeat,#201a16;
+}
+.welcome-date { color:#ffab65; font-size:14px; font-weight:600 }
+.welcome-hero h2 { margin:6px 0 24px; max-width:65%; font-size:clamp(26px,3vw,38px); line-height:1.2; letter-spacing:-.035em; overflow-wrap:anywhere }
+.welcome-actions,.welcome-heading { display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+.welcome-actions a { padding:10px 16px; background:var(--orange); border-radius:8px; color:#111 }
+.welcome-actions a+a { background:#222; color:#fff; box-shadow:inset 0 0 0 1px #79716a }
+.welcome-actions a:hover { background:#ffa455; color:#111 }
+.welcome-metrics { margin:20px 0; display:grid; grid-auto-flow:column; grid-auto-columns:1fr; gap:14px }
+.welcome-metrics a,.welcome-schedule { background:white; border:1px solid #e4ded8; border-radius:14px; padding:20px; box-shadow:0 3px 8px #35220d05 }
+.welcome-metrics a { display:flex; flex-direction:column; justify-content:space-between; color:#57514d; font-size:14px }
+.welcome-metrics a:hover { border-color:#f77d1e }
+.welcome-metrics strong { font-size:32px; color:#191919; margin-top:8px }
+.welcome-metrics strong::before { content:''; display:inline-block; height:22px; width:4px; margin-right:10px; background:var(--orange); border-radius:3px }
+.welcome-heading { justify-content:space-between; padding-bottom:14px }
+.welcome-heading h3 { font-size:19px; margin:0 }
+.welcome-plan { display:grid; grid-template-columns:112px 1fr auto; gap:14px; align-items:center; border-top:1px solid #eee9e5; padding:16px 0; overflow-wrap:anywhere }
+.welcome-plan div div,.welcome-schedule p { color:#635c57; font-size:14px }
+.welcome-plan span { border-radius:20px; color:#913600; background:#fff0df; padding:4px 12px; font-size:13px }
+@media(max-width:1000px) {
+  .welcome-metrics { grid-auto-flow:row; grid-template-columns:repeat(2,1fr) }
+  .welcome-hero { background-size:cover,42% auto }
+}
+@media(max-width:620px) {
+  .welcome-hero { background:#171717; border-bottom:4px solid var(--orange) }
+  .welcome-hero h2 { max-width:none }
+  .welcome-actions a { padding:9px 12px; font-size:14px }
+  .welcome-metrics { gap:10px; margin:14px 0 }
+  .welcome-metrics a,.welcome-schedule { padding:14px }
+  .welcome-metrics a:last-child:nth-child(odd) { grid-column:1/-1 }
+  .welcome-plan { grid-template-columns:1fr auto; gap:8px }
+  .welcome-plan>div { grid-area:2/1/3/3 }
+  .welcome-schedule { font-size:14px }
+  nav[aria-label="Forms"] { gap:5px; flex-wrap:wrap }
+  nav[aria-label="Forms"] a { padding:10px 7px; font-size:14px }
+}

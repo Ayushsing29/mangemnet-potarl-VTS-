@@ -1,0 +1,1404 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vrata Tech Solutions – Admin Dashboard</title>
+<style>
+/* ── Design tokens ──────────────────────────────────────────── */
+:root {
+  --ink:    #141414;
+  --ink2:   #5d5854;
+  --line:   #d9d5d1;
+  --bg:     #f7f6f4;
+  --card:   #ffffff;
+  --brand:  #a43d00;
+  --brand2: #7e2c00;
+  --danger: #dc3545;
+  --draft-bg:#ece9e5; --draft-fg:#5d5854;
+  --sub-bg: #fff0df;  --sub-fg: #a43d00;
+  --pend-bg:#fff3cd;  --pend-fg:#856404;
+  --appr-bg:#d1e7dd;  --appr-fg:#0a5c2e;
+  --rej-bg: #f8d7da;  --rej-fg: #842029;
+  --canc-bg:#e2e3e5;  --canc-fg:#41464b;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  display: flex;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink);
+  font: 14px/1.55 "Segoe UI", system-ui, sans-serif;
+}
+
+/* ── Sidebar nav ─────────────────────────────────────────────── */
+nav {
+  width: 220px;
+  background: var(--ink);
+  padding: 20px 10px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+nav .brand { color:#fff; font-size:15px; font-weight:700; padding:0 10px 16px; border-bottom:1px solid rgba(255,255,255,.1); margin-bottom:10px; }
+
+nav h2 { color:#b5b1ac; font-size:10px; text-transform:uppercase; letter-spacing:.1em; margin:12px 10px 6px; }
+nav a { display:flex; align-items:center; gap:8px; color:#d9d6d3; text-decoration:none; padding:9px 12px; border-radius:6px; font-size:13.5px; transition:background .15s; }
+nav a.on { background:var(--brand); color:#fff; }
+nav a:hover:not(.on) { background:rgba(255,255,255,.08); }
+nav a .ico { font-size:16px; }
+
+/* ── Main content ───────────────────────────────────────────── */
+main { flex:1; padding:24px; min-width:0; overflow-y:auto; }
+h1   { margin:0 0 20px; font-size:22px; font-weight:700; }
+
+/* ── Generic controls ───────────────────────────────────────── */
+input, select, textarea, button {
+  font: inherit;
+  padding: 7px 10px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: #fff;
+  color: var(--ink);
+  outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+input:focus, select:focus, textarea:focus {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px rgba(255,120,0,.22);
+}
+button { cursor:pointer; transition:background .15s, opacity .15s; }
+button:disabled { opacity:.55; cursor:not-allowed; }
+
+/* ── Button variants ────────────────────────────────────────── */
+.btn-primary   { background:var(--brand);  color:#fff; border-color:var(--brand); padding:8px 22px; font-weight:600; }
+.btn-primary:hover:not(:disabled)  { background:var(--brand2); }
+.btn-outline   { background:#fff; color:var(--brand); border-color:var(--brand); padding:8px 22px; font-weight:600; }
+.btn-outline:hover:not(:disabled)  { background:#fff0df; }
+.btn-success   { background:#198754; color:#fff; border-color:#198754; }
+.btn-success:hover:not(:disabled)  { background:#157347; }
+.btn-danger    { background:#dc3545; color:#fff; border-color:#dc3545; }
+.btn-danger:hover:not(:disabled)   { background:#bb2d3b; }
+.btn-secondary { background:#fff; color:var(--ink2); }
+.btn-secondary:hover:not(:disabled){ background:#f7f6f4; }
+
+/* ── Toast ──────────────────────────────────────────────────── */
+#toast { position:fixed; bottom:28px; right:28px; z-index:9999; display:flex; flex-direction:column; gap:8px; pointer-events:none; }
+.toast-msg { background:var(--ink); color:#fff; padding:11px 18px; border-radius:8px; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.2); animation:slideIn .25s ease; pointer-events:none; }
+.toast-msg.ok  { background:#198754; }
+.toast-msg.err { background:#dc3545; }
+@keyframes slideIn { from{transform:translateX(60px);opacity:0} to{transform:none;opacity:1} }
+
+/* ── Badges ─────────────────────────────────────────────────── */
+.badge { display:inline-flex; align-items:center; padding:3px 10px; border-radius:20px; font-size:11.5px; font-weight:700; }
+.badge-draft     { background:var(--draft-bg); color:var(--draft-fg); }
+.badge-submitted { background:var(--sub-bg);   color:var(--sub-fg); }
+.badge-pending   { background:var(--pend-bg);  color:var(--pend-fg); }
+.badge-approved  { background:var(--appr-bg);  color:var(--appr-fg); }
+.badge-rejected  { background:var(--rej-bg);   color:var(--rej-fg); }
+.badge-cancelled { background:var(--canc-bg);  color:var(--canc-fg); }
+.badge-active    { background:var(--appr-bg);  color:var(--appr-fg); }
+
+/* ══════════════════════════════════════════════════════════════
+   VOUCHER FORM — two-column horizontal layout
+══════════════════════════════════════════════════════════════*/
+
+.vcard {
+  --inset: 20px;
+  --label-width: 119px;
+  background: #fff;
+  color: #171717;
+  border: 1px solid #e4e4e4;
+  border-radius: 20px;
+  max-width: 960px;
+  margin: 0 auto 24px;
+  font-family: "Segoe UI", sans-serif;
+}
+.vcard-header {
+  margin-inline: var(--inset);
+  padding: 22px 0 24px;
+  border-bottom: 1px solid #e5e5e5;
+}
+.vcard-header .company { text-transform: uppercase; font-size: 24px; font-weight: 600; }
+.vcard-header .sub { font-size: 17px; color: #666; margin-top: 14px; }
+
+/* Voucher ID bar shown after first save */
+.vid-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 24px;
+  background: #fff0df;
+  border-bottom: 1px solid #ffbd84;
+  font-size: 13px;
+}
+.vid-bar .vid-num { font-weight: 800; color: var(--brand); }
+
+/* Two-column form table */
+.vform-body {
+  padding: 24px var(--inset) 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+  container-type: inline-size;
+}
+.vform-row { display: flex; align-items: center; gap: 16px; }
+.vf-label { flex: 0 0 var(--label-width); font-size: 17px; font-weight: 600; }
+.vf-input {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.vf-input :is(input, select, textarea) {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 20px;
+  border-radius: 25px;
+  border-color: #d9d9d9;
+  font-size: 17px;
+  color: inherit;
+}
+.vf-input :is(input, select, textarea):focus { border-color: var(--brand); }
+.vf-input select {
+  appearance: none;
+  padding-right: 40px;
+  background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='10'%3E%3Cpath d='M2 2l6 6 6-6' fill='none' stroke='%23888' stroke-width='1.7'/%3E%3C/svg%3E") no-repeat right 18px center;
+}
+.vf-input textarea { min-height: 100px; padding: 13px 16px; border-radius: 10px; resize: vertical; }
+.vf-input ::placeholder { color: #888; }
+@container (max-width: 570px) {
+  .vform-row { gap: 8px; }
+  .vf-label { flex-basis: 94px; font-size: 14px; }
+  .vf-input :is(input, select, textarea) { font-size: 14px; padding-inline: 10px; }
+  .vf-input select { padding-right: 26px; background-position: right 9px center; }
+}
+
+/* Inline error under input */
+.vf-err {
+  font-size: 11.5px;
+  color: var(--danger);
+  display: none;
+  width: 100%;
+  margin-top: 3px;
+}
+
+.row-invalid input,
+.row-invalid select,
+.row-invalid textarea { border-color: var(--danger) !important; }
+
+.vform-row[hidden], .vf-input [hidden] { display:none; }
+#row-desc { align-items:flex-start; }
+#row-desc .vf-label { padding-top:4px; }
+#rate-note { color:#666; font-size:16px; }
+.amount-controls { display:grid; grid-template-columns:1fr 1fr 1.08fr; gap:10px; width:100%; min-width:0; align-items:center; }
+.amount-controls > * { min-width:0; }
+.amount-controls .km-entry, .manual-entry { position:relative; }
+.km-entry span, .manual-entry span {
+  position:absolute; top:50%; transform:translateY(-50%); color:var(--ink2); pointer-events:none;
+}
+.km-entry span { right:14px; }
+.manual-entry { grid-column: 2 / -1; }
+.manual-entry span { left:15px; }
+#v-amount-manual { padding-left:34px; }
+#v-km { padding-right:45px; }
+.amount-display {
+  display:flex; align-items:center; min-height:50px; padding:10px;
+  background:#f3f3f3; border-radius:10px; font-size:18px; font-weight:600; overflow-wrap:anywhere;
+}
+@container (max-width: 570px) {
+  .amount-controls { gap:4px; grid-template-columns:1.1fr .8fr 1.15fr; }
+  #rate-note { font-size:12px; }
+  .amount-controls #v-vehicle { padding-left:6px; padding-right:16px; background-size:10px; background-position:right 4px center; }
+  .amount-controls #v-km { padding:0 4px; appearance:textfield; }
+  #v-km::-webkit-inner-spin-button { appearance:none; }
+  .km-entry span { display:none; }
+  .amount-display { font-size:13px; padding:15px 2px; }
+}
+
+#v-upload-btn {
+  height: 50px;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+  border: 1px solid #e4e4e4;
+  border-radius: 10px;
+  color: inherit;
+  font-size: 17px;
+  font-weight: 400;
+}
+#v-upload-btn::before {
+  content: "";
+  width: 17px;
+  height: 17px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='black' stroke-width='1.6'%3E%3Cpath d='M10 13V3m-4 4 4-4 4 4M3 11v5h14v-5'/%3E%3C/svg%3E");
+}
+
+#bill-pill-name { overflow-wrap:anywhere; }
+.bill-pill {
+  max-width:100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  background: #fff0df;
+  border: 1px solid #ffbd84;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand);
+}
+.bill-pill button {
+  background: none;
+  border: none;
+  color: var(--danger);
+  font-size: 15px;
+  padding: 0;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* Section divider row */
+.vform-section {
+  background: #fff9f2;
+  padding: 7px 0 7px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--brand);
+  border-bottom: 1px solid var(--line);
+}
+
+/* Button row */
+.vform-btn-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin: 28px var(--inset) 0;
+  border-top: 1px solid var(--line);
+  padding: 24px 0;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+}
+.vform-btn-row button { border-radius:24px; min-height:44px; }
+
+/* Success banner */
+.v-success {
+  display: none;
+  background: #d1e7dd;
+  border: 1px solid #a3cfbb;
+  border-radius: 6px;
+  padding: 12px 18px;
+  margin: 12px 24px;
+  font-weight: 600;
+  color: #0a5c2e;
+  font-size: 14px;
+}
+
+/* Form-level error */
+.v-form-err {
+  color: var(--danger);
+  font-size: 12.5px;
+  min-height: 18px;
+  padding: 0 24px 8px;
+}
+
+/* Tabs */
+.vtab-row { display:flex; gap:0; border-bottom:2px solid var(--line); margin-bottom:20px; max-width:960px; margin-left:auto; margin-right:auto; }
+.vtab-btn { background:none; border:none; border-bottom:3px solid transparent; margin-bottom:-2px; padding:10px 20px; font-size:14px; font-weight:600; color:var(--ink2); cursor:pointer; }
+.vtab-btn.active { color:var(--brand); border-bottom-color:var(--brand); }
+.vtab-pane { display:none; }
+.vtab-pane.show { display:block; }
+
+/* Stats strip */
+.stats-strip { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:10px; margin-bottom:20px; max-width:820px; margin-left:auto; margin-right:auto; }
+.stat-card { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:12px 14px; }
+.stat-card .s-label { font-size:10px; color:var(--ink2); font-weight:600; text-transform:uppercase; letter-spacing:.04em; }
+.stat-card .s-val   { font-size:20px; font-weight:800; color:var(--ink); line-height:1.2; margin-top:3px; }
+
+/* Records table */
+.tbl-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; max-width:820px; margin:0 auto; }
+table { width:100%; border-collapse:collapse; }
+thead th { background:#f7f6f4; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink2); padding:10px 12px; text-align:left; border-bottom:1px solid var(--line); white-space:nowrap; }
+tbody td { padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; white-space:nowrap; }
+tbody tr:last-child td { border-bottom:none; }
+tbody tr:hover td { background:#fff9f2; }
+.num { text-align:right; font-variant-numeric:tabular-nums; }
+.td-actions { display:flex; gap:5px; }
+.td-actions button { padding:3px 9px; font-size:12px; }
+.empty-row td { text-align:center; color:var(--ink2); padding:36px; }
+.pager { display:flex; align-items:center; gap:12px; margin-top:12px; font-size:13px; color:var(--ink2); max-width:820px; margin-left:auto; margin-right:auto; }
+.pager button { padding:5px 12px; }
+
+/* Filter bar */
+.filter-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:14px; max-width:820px; margin-left:auto; margin-right:auto; }
+.filter-bar input, .filter-bar select { padding:6px 9px; }
+.filter-bar input[type=text] { width:200px; }
+
+/* Dialog */
+dialog { border:none; border-radius:10px; width:min(560px,94vw); padding:0; color:var(--ink); box-shadow:0 12px 48px rgba(0,0,0,.18); }
+dialog::backdrop { background:rgba(0,0,0,.4); }
+dialog.wide { width:min(760px,94vw); }
+.dlg-head { display:flex; align-items:center; gap:10px; padding:16px 20px 12px; border-bottom:1px solid var(--line); }
+.dlg-head h2 { margin:0; font-size:15px; }
+.dlg-close { margin-left:auto; background:none; border:none; font-size:20px; cursor:pointer; color:var(--ink2); line-height:1; padding:0; }
+.dlg-body { padding:18px 20px; max-height:70vh; overflow-y:auto; }
+.dlg-foot { padding:12px 20px; border-top:1px solid var(--line); display:flex; gap:8px; justify-content:flex-end; }
+
+/* Detail grid in dialog */
+.detail-grid { display:grid; grid-template-columns:160px 1fr; gap:7px 14px; font-size:13px; }
+.detail-grid dt { color:var(--ink2); font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding-top:2px; }
+.detail-grid dd { margin:0; font-weight:600; word-break:break-word; }
+
+/* Timeline */
+.timeline { list-style:none; padding:0; margin:0; }
+.timeline li { display:flex; gap:10px; font-size:12.5px; padding:6px 0; border-bottom:1px solid var(--line); }
+.timeline li:last-child { border-bottom:none; }
+.timeline .dot { width:10px; height:10px; border-radius:50%; background:var(--brand); flex-shrink:0; margin-top:4px; }
+.timeline .tl-info { flex:1; }
+.timeline .tl-action { font-weight:700; color:var(--ink); }
+.timeline .tl-meta { color:var(--ink2); font-size:11px; }
+
+/* Approval panel */
+.approval-panel { background:#fffbf0; border:1px solid #f0d080; border-radius:8px; padding:14px; margin-top:12px; }
+.approval-panel h4 { margin:0 0 10px; font-size:13px; color:#856404; }
+.ap-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.ap-field { display:flex; flex-direction:column; gap:4px; }
+.ap-field label { font-size:11px; font-weight:600; color:var(--ink2); text-transform:uppercase; letter-spacing:.04em; }
+.ap-field input { width:100%; }
+
+
+/* ── Old tabs (DCR, Planning) — untouched ─────────────────── */
+.bar { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px; align-items:center; }
+.bar label { display:flex; align-items:center; gap:4px; font-size:13px; color:#5d5854; }
+.scroll { overflow-x:auto; background:#fff; border:1px solid var(--line); border-radius:4px; }
+.pager-old { display:flex; align-items:center; gap:10px; margin-top:10px; font-size:13px; color:#5d5854; }
+dialog.old-dlg { border:1px solid var(--line); border-radius:8px; width:min(480px,94vw); color:var(--ink); padding:24px; box-shadow:0 8px 32px rgba(0,0,0,.12); }
+dialog.old-dlg.wide { width:min(680px,94vw); }
+dialog.old-dlg h2 { margin:0 0 16px; font-size:16px; }
+dialog.old-dlg label { display:block; margin-bottom:12px; font-size:13px; color:#5d5854; }
+dialog.old-dlg label span { display:block; width:100%; margin-top:3px; }
+dialog.old-dlg input, dialog.old-dlg select { width:100%; padding:8px 10px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+#error { color:#a4262c; font-size:13px; margin:8px 0 0; min-height:18px; }
+.btn-row { display:flex; gap:8px; margin-top:16px; }
+.view-grid { display:grid; grid-template-columns:max-content 1fr; gap:6px 20px; margin:12px 0; }
+.view-grid dt { color:#5d5854; font-size:12px; text-transform:uppercase; letter-spacing:.04em; padding-top:2px; }
+.view-grid dd { margin:0; font-weight:500; word-break:break-word; }
+.old-badge { display:inline-block; padding:2px 8px; border-radius:10px; font-size:12px; font-weight:600; }
+.old-badge-pending   { background:#fff3cd; color:#856404; }
+.old-badge-onsite    { background:#d1e7dd; color:#0a5c2e; }
+.old-badge-leave     { background:#f8d7da; color:#842029; }
+.old-badge-active    { background:#d1e7dd; color:#0a5c2e; }
+.old-badge-cancelled { background:#e2e3e5; color:#41464b; }
+.mt8  { margin-top:8px; }
+.mt16 { margin-top:16px; }
+
+/* ── Responsive ─────────────────────────────────────────────── */
+@media (max-width:700px) {
+  body { flex-direction:column; }
+  nav  { width:auto; flex-direction:row; flex-wrap:wrap; padding:8px; }
+  nav h2 { display:none; }
+  main { padding:12px; }
+  .vcard { --inset: 12px; }
+  .vform-btn-row { padding-left: 12px; }
+
+  .filter-bar input[type=text] { width:100%; }
+}
+
+#new-engineer { background:white; border:1px solid var(--line); border-radius:12px; padding:20px; margin-bottom:28px }
+#new-engineer h2,.bar h2 { font-size:17px; margin:0 }
+.employee-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr)); gap:14px; margin-top:18px }
+.employee-fields label { display:grid; gap:6px; font-weight:600; min-width:0 }
+.employee-fields input { min-width:0; width:100%; padding:10px; font-weight:400 }
+#new-engineer p { color:var(--ink2); margin:16px 0 }
+#engineer-error { color:#a22336; margin-left:8px }
+#find-engineer { width:245px; max-width:100% }
+#engineer-table { width:100%; background:white; border-collapse:collapse }
+#engineer-table :is(td,th) { text-align:left; padding:12px; border-bottom:1px solid var(--line) }
+#engineer-table th { background:#fff0df; white-space:nowrap }
+</style>
+<link rel="stylesheet" href="/assets/brand.css">
+<link rel="stylesheet" href="/assets/welcome.css">
+<script src="/assets/welcome.js"></script>
+<link rel="stylesheet" href="/assets/daily-planning.css">
+<script src="/assets/daily-planning.js"></script>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><img class="company-logo" src="/assets/vratatech.jpeg" width="474" height="183" alt="Arvind Mafatlal Group - VrataTech"></div>
+  <h2>Admin Dashboard</h2>
+  <div id="nav-links"></div>
+  <button id="logout" class="btn btn-outline" style="margin-top:auto">Log out</button>
+</nav>
+<script src="/assets/engineers.js"></script>
+<script src="/assets/logout.js"></script>
+<main id="main"></main>
+
+<!-- Shared dialog (DCR / Planning / voucher view) -->
+<dialog id="dlg"></dialog>
+
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   GLOBALS / HELPERS
+═══════════════════════════════════════════════════════════*/
+const pages       = { home:'Dashboard', dcr:'DCR', planning:'Planning', vouchers:'Expense Vouchers', engineers:'Engineers' };
+const statusList  = { dcr:['Pending','On-site','Leave'], planning:['Pending','On-site','Leave','Planned','Unplanned'] };
+const voucherTypes = ['Receipt','Payment','Journal'];
+
+const EXPENSE_HEADS = [
+  'Conveyance / Fuel Expense',
+  'Office / General Expense',
+  'Travel Expense – Fare',
+  'Entertainment Expense (Food)',
+  'Other Expense',
+];
+const CONVEYANCE_HEAD = 'Conveyance / Fuel Expense';
+
+const APPROVAL_STATUSES = ['Draft','Submitted','Pending Approval','Approved','Rejected'];
+
+const $  = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+const esc  = v => String(v ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const money = v => '₹' + Number(v || 0).toLocaleString('en-IN', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '';
+const fmtDT   = d => d ? new Date(d).toLocaleString('en-IN',  { day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit' }) : '';
+const todayISO = () => new Date().toLocaleDateString('en-CA');
+
+function toast(msg, type='ok') {
+  const el = document.createElement('div');
+  el.className = 'toast-msg ' + type;
+  el.textContent = msg;
+  $('#toast').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+async function api(url, method='GET', body) {
+  const opts = { method, headers:{} };
+  if (body && !(body instanceof FormData)) {
+    opts.headers['Content-Type'] = 'application/json';
+    opts.body = JSON.stringify(body);
+  } else if (body instanceof FormData) {
+    opts.body = body;
+  }
+  const res  = await fetch('/api/' + url, opts);
+  if (res.status === 401) location.replace('/login');
+  const json = await res.json();
+  if (!json.success) throw new Error(json.error.message);
+  return json;
+}
+
+window.onunhandledrejection = e => toast(e.reason?.message || String(e.reason), 'err');
+
+function badgeClass(s) {
+  return { Draft:'badge-draft', Submitted:'badge-submitted', 'Pending Approval':'badge-pending',
+           Approved:'badge-approved', Rejected:'badge-rejected', Cancelled:'badge-cancelled',
+           Active:'badge-approved', 'On-site':'badge-approved', Leave:'badge-rejected', Pending:'badge-pending' }[s] || '';
+}
+
+const mkOpts = (list, selected, blank) =>
+  (blank ? `<option value="">${esc(blank)}</option>` : '') +
+  list.map(([v,l]) => `<option value="${esc(v)}"${String(v)===String(selected)?' selected':''}>${esc(l)}</option>`).join('');
+const same = list => list.map(x => [x,x]);
+
+let currentPage = '';
+
+/* ═══════════════════════════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════════════════════════*/
+const NAV_ICONS = { home:'&#8962;', dcr:'📋', planning:'📅', vouchers:'🧾', engineers:'&#128101;' };
+function renderNav() {
+  $('#nav-links').innerHTML = Object.entries(pages)
+    .map(([k,l]) => `<a href="#${k}" class="${k===currentPage?'on':''}"><span class="ico">${NAV_ICONS[k]}</span>${l}</a>`).join('');
+}
+async function show() {
+  currentPage = location.hash.slice(1);
+  if (!Object.hasOwn(pages, currentPage)) currentPage = 'home';
+  renderNav();
+  if (currentPage === 'home') return renderWelcome($('#main'));
+  if (currentPage === 'engineers') return renderEngineers();
+  currentPage === 'vouchers' ? renderVoucherPage() : renderOldPage(currentPage);
+}
+window.onhashchange = show;
+
+/* ═══════════════════════════════════════════════════════════
+   DCR / PLANNING (untouched)
+═══════════════════════════════════════════════════════════*/
+let oldPage, oldQuery;
+function renderOldPage(pg) {
+  oldPage  = pg;
+  oldQuery = { page:1, limit:10 };
+  if (pg === 'planning') oldQuery.includeDrafts = 'true';
+  $('#main').innerHTML = `
+    <h1>${pages[pg]}</h1>
+    <div class="bar">
+      <input id="q-search" placeholder="Search…" style="width:180px">
+      <select id="q-status">${mkOpts(same(statusList[pg]),'','All statuses')}</select>
+      <label>From <span><input type="date" id="q-from"></span></label>
+      <label>To   <span><input type="date" id="q-to"></span></label>
+      <button class="btn-primary" onclick="oldOpenEdit()">+ Add ${pg==='dcr'?'DCR':'Plan'}</button>
+    </div>
+    <div id="old-list"></div>`;
+  $('#q-search').oninput  = e => { oldQuery.search = e.target.value; oldQuery.page=1; oldLoad(); };
+  $('#q-status').onchange = e => { oldQuery.status = e.target.value; oldQuery.page=1; oldLoad(); };
+  $('#q-from').onchange   = e => { oldQuery.from   = e.target.value; oldQuery.page=1; oldLoad(); };
+  $('#q-to').onchange     = e => { oldQuery.to     = e.target.value; oldQuery.page=1; oldLoad(); };
+  oldLoad();
+}
+let oldLatest=0;
+async function oldLoad() {
+  const req = ++oldLatest;
+  const params = new URLSearchParams();
+  for (const [k,v] of Object.entries(oldQuery)) if (v!==''&&v!==undefined) params.set(k,v);
+  const { data, meta } = await api(`${oldPage}?${params}`);
+  if (req!==oldLatest || currentPage !== oldPage) return;
+  const last = Math.max(1, Math.ceil(meta.total/meta.limit));
+  let head='', rows='';
+  if (oldPage==='dcr') {
+    head = `<tr><th>Date</th><th>Employee</th><th>Location</th><th>Customer</th><th>Left</th><th>Reached</th><th>Time Spent</th><th>Team</th><th>Work</th><th>Description</th><th>Status</th><th>Actions</th></tr>`;
+    rows = data.map(r=>`<tr><td>${esc(r.date)}</td><td>${esc(r.employee)}</td><td>${esc(r.location)}</td><td>${esc(r.customer_name)}</td><td>${esc(r.left_house_time)}</td><td>${esc(r.reached_home)}</td><td>${esc(r.time_spent)}</td><td>${esc(r.team_member)}</td><td>${esc(r.work_detail)}</td><td>${esc(r.description)}</td><td><span class="old-badge old-badge-${(r.status||'').toLowerCase().replace(/[- ]/g,'')}">${esc(r.status)}</span></td><td><button onclick="oldOpenView('${r.id}')">View</button> <button onclick="oldOpenEdit('${r.id}')">Edit</button> <button onclick="oldRemove('${r.id}')">Delete</button></td></tr>`).join('')||`<tr><td colspan="12" style="color:#5d5854;text-align:center;padding:24px">No records.</td></tr>`;
+  } else {
+    head = `<tr><th>Number</th><th>Date</th><th>Employee</th><th>Code</th><th>Location</th><th>Description</th><th>Status</th><th>Actions</th></tr>`;
+    rows = data.map(r=>`<tr><td>${esc(r.number)}</td><td>${esc(r.date)}</td><td>${esc(r.employee)}</td><td>${esc(r.employee_code || "Assign engineer")}</td><td>${esc(r.location)}</td><td>${esc(r.description)}</td><td><span class="old-badge old-badge-${(r.status||'').toLowerCase().replace(/[- ]/g,'')}">${esc(r.status)}</span></td><td><button onclick="oldOpenView('${r.id}')">View</button> <button onclick="oldOpenEdit('${r.id}')">Edit</button> <button onclick="oldRemove('${r.id}')">Delete</button></td></tr>`).join('')||`<tr><td colspan="8" style="color:#5d5854;text-align:center;padding:24px">No records.</td></tr>`;
+  }
+  $('#old-list').innerHTML = `<div class="scroll"><table>${head}${rows}</table></div>
+    <div class="pager-old"><button ${meta.page<=1?'disabled':''} onclick="oldQuery.page--;oldLoad()">← Prev</button>
+    <span>Page ${meta.page} of ${last} &nbsp;·&nbsp; ${meta.total} records</span>
+    <button ${meta.page>=last?'disabled':''} onclick="oldQuery.page++;oldLoad()">Next →</button></div>`;
+}
+async function oldOpenEdit(id, page = oldPage, defaults = {}, afterSave = oldLoad) {
+  if (page === 'planning') return renderDailyPlanning(id ? (await api('planning/' + id)).data : null);
+  const r = id ? (await api(`${page}/${id}`)).data : { date:todayISO(), ...defaults };
+  const f = (lbl,html) => `<label>${lbl}<span>${html}</span></label>`;
+  let fields='';
+  if (page==='dcr') {
+    const plans = (await api('planning?limit=500')).data;
+    fields = `<div class="form-row">${f('Employee',`<input name="employee" value="${esc(r.employee)}" required>`)}${f('Employee Code',`<input name="employee_code" maxlength="40" value="${esc(r.employee_code)}" required>`)}${f('Location',`<input name="location" value="${esc(r.location)}" required>`)}</div>${f('Date',`<input type="date" name="date" value="${esc(r.date)}" required>`)}<div class="form-row">${f('Left house',`<input type="time" name="left_house_time" value="${esc(r.left_house_time)}">`)}${f('Reached',`<input type="time" name="reached_home" value="${esc(r.reached_home)}">`)}</div>${f('Customer',`<input name="customer_name" value="${esc(r.customer_name)}">`)}${f('Time spent',`<input name="time_spent" value="${esc(r.time_spent)}">`)}${f('Work',`<input name="work_detail" value="${esc(r.work_detail)}">`)}${f('Team',`<input name="team_member" value="${esc(r.team_member)}">`)}${f('Description',`<input name="description" value="${esc(r.description)}" required>`)}${f('Status',`<select name="status">${mkOpts(same(statusList[page]),r.status)}</select>`)}${f('Plan',`<select name="planning_id"><option value="">None</option>${plans.map(p=>`<option value="${esc(p.id)}"${String(p.id)===String(r.planning_id)?' selected':''}>${esc(p.number+' — '+p.employee)}</option>`).join('')}</select>`)}`;
+  }
+  const dlg=$('#dlg'); dlg.className='old-dlg'+(page==='dcr'?' wide':'');
+  dlg.innerHTML=`<h2>${id?'Edit':'New'} ${pages[page]}</h2><form id="old-edit-form">${fields}<p id="error"></p><div class="btn-row"><button type="submit" class="btn-primary">Save</button><button type="button" onclick="$('#dlg').close()">Cancel</button></div></form>`;
+  $('#old-edit-form').onsubmit = async e => {
+    e.preventDefault(); const btn=e.submitter; btn.disabled=true; $('#error').textContent='';
+    const form = new FormData(e.target);
+    const payload = Object.fromEntries(form);
+    try {
+      await api(id ? page + '/' + id : page, id ? 'PUT' : 'POST', payload);
+      dlg.close(); afterSave(); toast('Saved');
+    }
+    catch(err) { $('#error').textContent=err.message; btn.disabled=false; }
+  };
+  dlg.showModal();
+}
+async function oldOpenView(id) {
+  const { data:r } = await api(`${oldPage}/${id}`);
+  const row=(l,v)=>v?`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`:'';
+  const dlg=$('#dlg'); dlg.className='old-dlg'+(oldPage==='dcr'?' wide':'');
+  let body = oldPage==='dcr'
+    ? `<dl class="view-grid">${row('Date',r.date)}${row('Employee',r.employee)}${row('Location',r.location)}${row('Customer',r.customer_name)}${row('Left',r.left_house_time)}${row('Reached',r.reached_home)}${row('Time',r.time_spent)}${row('Team',r.team_member)}${row('Work',r.work_detail)}${row('Description',r.description)}${row('Status',r.status)}</dl>`
+    : `<dl class="view-grid">${row('Number',r.number)}${row('Date',r.date)}${row('Employee',r.employee)}${row('Code',r.employee_code)}${row('Location',r.location)}${row('Description',r.description)}${row('Status',r.status)}</dl>`;
+  dlg.innerHTML=`<h2>${pages[oldPage]} — ${esc(r.employee||r.number||r.date)}</h2>${body}<div class="btn-row"><button onclick="$('#dlg').close()">Close</button></div>`;
+  dlg.showModal();
+}
+async function oldRemove(id) {
+  if (!confirm('Delete this record?')) return;
+  await api(`${oldPage}/${id}`,'DELETE'); oldLoad(); toast('Deleted');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   VOUCHER MODULE
+═══════════════════════════════════════════════════════════*/
+
+/* ── State ── */
+let vSt = {
+  mode: 'new',          // 'new' | 'edit'
+  editId: null,
+  billPath: null,
+  billFilename: null,
+  billAvailable: null,  // null = not selected, true/false
+  expenseHead: '',
+  calcAmount: 0,        // auto-calculated conveyance amount
+  submitting: false,
+};
+
+/* ── Page render ── */
+function renderVoucherPage() {
+  $('#main').innerHTML = `
+    <h1>🧾 Expense Vouchers</h1>
+    <div class="stats-strip" id="v-stats"></div>
+    <div class="vtab-row">
+      <button class="vtab-btn active" data-tab="form" onclick="switchVTab('form',this)">📝 Submit Voucher</button>
+      <button class="vtab-btn" data-tab="records"     onclick="switchVTab('records',this)">📋 Voucher Records</button>
+    </div>
+    <div class="vtab-pane show" id="vtab-form">${buildVForm()}</div>
+    <div class="vtab-pane"      id="vtab-records">${buildRecordsPanel()}</div>`;
+  initVForm();
+  loadVStats();
+  loadVRecords();
+}
+
+function switchVTab(tab, btn) {
+  $$('.vtab-btn').forEach(b => b.classList.remove('active'));
+  $$('.vtab-pane').forEach(p => p.classList.remove('show'));
+  btn.classList.add('active');
+  $('#vtab-' + tab).classList.add('show');
+  if (tab === 'records') loadVRecords();
+}
+
+/* ── Form HTML ── */
+function buildVForm() {
+  return `
+<div class="vcard">
+  <!-- Company header -->
+  <div class="vcard-header">
+    <div class="company"><img class="company-logo" src="/assets/vratatech.jpeg" width="474" height="183" alt="Arvind Mafatlal Group - VrataTech"></div>
+    <div class="sub">Expense Voucher</div>
+  </div>
+
+  <!-- Voucher ID bar (shown after save) -->
+  <div class="vid-bar" id="vid-bar" style="display:none">
+    Voucher No. <span class="vid-num" id="vid-num">—</span>
+    &nbsp;&nbsp;<span id="vid-status"></span>
+    <a id="voucher-pdf" download>Download PDF</a>
+  </div>
+
+  <!-- Success banner -->
+  <div class="v-success" id="v-success">✅ Voucher submitted successfully!</div>
+
+  <form id="v-form" autocomplete="off" novalidate>
+  <div class="vform-body">
+    <div class="vform-row" id="row-employee">
+      <label class="vf-label" for="v-employee">Employee Name</label>
+      <div class="vf-input">
+        <input id="v-employee" type="text" placeholder="Enter employee name" maxlength="120" required>
+        <span class="vf-err" id="err-employee">Enter the employee name.</span>
+      </div>
+    </div>
+    <div class="vform-row" id="row-code">
+      <label class="vf-label" for="v-code">Employee Code</label>
+      <div class="vf-input">
+        <input id="v-code" type="text" placeholder="Enter employee code" maxlength="40" required>
+        <span class="vf-err" id="err-code">Enter the employee code.</span>
+      </div>
+    </div>
+
+    <!-- ── Date ── -->
+    <div class="vform-row" id="row-date">
+      <label class="vf-label" for="v-date">Date</label>
+      <div class="vf-input">
+        <input type="date" id="v-date">
+        <span class="vf-err" id="err-date">Please select a date.</span>
+      </div>
+    </div>
+
+    <!-- ── Expense Head ── -->
+    <div class="vform-row">
+      <span class="vf-label">DCR</span>
+      <div class="vf-input">
+        <span id="dcr-check" role="status"></span>
+        <button type="button" class="btn-outline" id="fill-dcr" hidden onclick="fillVoucherDcr()">Fill DCR</button>
+        <button type="button" class="btn-secondary" id="retry-dcr" hidden onclick="checkVoucherDcr()">Check again</button>
+      </div>
+    </div>
+    <div class="vform-row" id="row-head">
+      <label class="vf-label" for="v-head">Expense Head</label>
+      <div class="vf-input">
+        <select id="v-head" onchange="onHeadChange()">
+          <option value="">Select expense head</option>
+          ${EXPENSE_HEADS.map(h=>`<option value="${esc(h)}">${esc(h)}</option>`).join('')}
+        </select>
+        <span class="vf-err" id="err-head">Please select an expense head.</span>
+      </div>
+    </div>
+
+    <!-- ── Bill ── -->
+    <div class="vform-row" id="row-bill">
+      <label class="vf-label" for="v-bill-sel">Bill (Y/N)</label>
+      <div class="vf-input">
+
+          <select id="v-bill-sel" onchange="onBillSelChange()">
+            <option value="">— Select —</option>
+            <option value="yes">Yes</option>
+            <option value="no">No</option>
+          </select>
+        <span class="vf-err" id="err-bill">Please select Yes or No.</span>
+      </div>
+    </div>
+    <div class="vform-row" id="row-proof" hidden>
+      <label class="vf-label" for="v-upload-btn">Bill Proof</label>
+      <div class="vf-input">
+          <button type="button" id="v-upload-btn" class="btn-outline" onclick="$('#v-bill-file').click()">Upload Bill</button>
+          <input type="file" id="v-bill-file" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="handleBillUpload(this)">
+          <!-- Uploaded file pill -->
+          <span class="bill-pill" id="bill-pill" style="display:none">
+            <span id="bill-pill-name"></span>
+            <button type="button" onclick="removeBill()" title="Remove">×</button>
+          </span>
+
+        <span class="vf-err" id="err-bill-upload">Please upload a bill document.</span>
+      </div>
+    </div>
+
+    <!-- ── Project Name ── -->
+    <div class="vform-row" id="row-project">
+      <label class="vf-label" for="v-project">Project Name</label>
+      <div class="vf-input">
+        <input type="text" id="v-project" placeholder="Enter project name">
+        <span class="vf-err" id="err-project">Please enter the project name.</span>
+      </div>
+    </div>
+
+    <!-- ── Description ── -->
+    <div class="vform-row" id="row-desc">
+      <label class="vf-label" for="v-desc">Description</label>
+      <div class="vf-input">
+        <textarea id="v-desc" placeholder="Enter expense details"></textarea>
+        <span class="vf-err" id="err-desc">Please enter a description.</span>
+      </div>
+    </div>
+
+    <div class="vform-row" id="row-amount">
+      <label class="vf-label" id="amount-label" for="v-amount-manual">Amount</label>
+      <div class="vf-input">
+        <div class="amount-controls" id="conveyance-controls">
+          <select id="v-vehicle" aria-label="Vehicle type" onchange="onVehicleChange()">
+            <option value="">Vehicle</option>
+            <option value="Car">Car</option>
+            <option value="Bike">Bike</option>
+            <option value="manual" id="manual-option">Manual amount</option>
+          </select>
+          <div class="km-entry" id="km-entry">
+            <input type="number" id="v-km" min="0" step="any" inputmode="decimal" placeholder="KM" aria-label="Kilometres" oninput="rejectNegative(this); recalc()">
+            <span aria-hidden="true">km</span>
+          </div>
+          <output class="amount-display" id="v-amount-display" for="v-vehicle v-km" aria-label="Calculated amount">₹0.00</output>
+          <div class="manual-entry" id="manual-entry" hidden>
+            <span aria-hidden="true">₹</span>
+            <input type="number" id="v-amount-manual" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" oninput="rejectNegative(this); clearRowErr('row-amount')">
+          </div>
+        </div>
+        <span id="rate-note"></span>
+        <span class="vf-err" id="err-vehicle">Select Car or Bike.</span>
+        <span class="vf-err" id="err-km">Enter a distance greater than zero.</span>
+        <span class="vf-err" id="err-amount">Enter a positive amount in rupees and paise.</span>
+      </div>
+    </div>
+
+  </div><!-- /vform-body -->
+
+  <!-- Form error -->
+  <div class="v-form-err" id="v-form-err"></div>
+
+  <!-- Buttons -->
+  <div class="vform-btn-row">
+    <button type="button" id="btn-reset"  class="btn-outline"  onclick="doReset()">Reset</button>
+    <button type="button" id="btn-submit" class="btn-primary"  onclick="submitVoucher()">Submit</button>
+    <button type="button" id="btn-update" class="btn-primary"  onclick="updateVoucher()" style="display:none">Update Voucher</button>
+    <button type="button" id="btn-cancel" class="btn-outline"  onclick="cancelEdit()" style="display:none">Cancel Edit</button>
+  </div>
+
+  </form>
+</div>`;
+}
+
+/* ── Form init ── */
+function voucherIdentity() {
+  return { employee: $('#v-employee').value.trim(), employee_code: $('#v-code').value.trim(), date: $('#v-date').value };
+}
+
+let dcrTimer;
+function checkVoucherDcr(delay = 0) {
+  clearTimeout(dcrTimer);
+  const status = $('#dcr-check');
+  if (!status) return;
+  const identity = voucherIdentity();
+  const request = vSt.check = Symbol();
+  vSt.dcrId = null;
+  $('#btn-submit').disabled = $('#btn-update').disabled = true;
+  $('#fill-dcr').hidden = $('#retry-dcr').hidden = true;
+  if (!identity.employee || !identity.employee_code || !identity.date) {
+    status.textContent = 'Enter your name, employee code and date to check for a saved DCR.';
+    return;
+  }
+  status.textContent = 'Checking for a saved DCR…';
+  dcrTimer = setTimeout(async () => {
+    try {
+      const {data} = await api('expense-vouchers/check-dcr','POST',identity);
+      if (request !== vSt.check || !status.isConnected) return;
+      if (data) {
+        vSt.dcrId = data.id;
+        status.textContent = 'Linked to ' + data.number;
+        $('#btn-submit').disabled = $('#btn-update').disabled = vSt.submitting;
+      } else {
+        status.textContent = 'Save a DCR for this employee and date before submitting.';
+        $('#fill-dcr').hidden = $('#retry-dcr').hidden = false;
+      }
+    } catch {
+      if (request !== vSt.check || !status.isConnected) return;
+      status.textContent = 'Could not check the DCR. Please try again.';
+      $('#retry-dcr').hidden = false;
+    }
+  }, delay);
+}
+
+async function fillVoucherDcr() {
+  try {
+    await oldOpenEdit(null, 'dcr', voucherIdentity(), () => checkVoucherDcr());
+  } catch (err) { toast(err.message, 'err'); }
+}
+
+function initVForm() {
+  for (const id of ['v-employee','v-code','v-date']) {
+    $('#'+id).addEventListener('input', () => checkVoucherDcr(300));
+  }
+  // reset state
+  vSt = { mode:'new', editId:null, billPath:null, billFilename:null, billAvailable:null, expenseHead:'', calcAmount:0, submitting:false };
+  doReset();
+}
+
+/* ── Expense head change ── */
+function rejectNegative(input) {
+  if (input.valueAsNumber < 0) input.value = '';
+}
+
+function onHeadChange() {
+  vSt.expenseHead = $('#v-head').value;
+  const allowManual = !!vSt.expenseHead && vSt.expenseHead !== CONVEYANCE_HEAD;
+  $('#manual-option').hidden = !allowManual;
+  if (!allowManual && $('#v-vehicle').value === 'manual') $('#v-vehicle').value = '';
+  onVehicleChange();
+  clearRowErr('row-head');
+}
+
+function onVehicleChange() {
+  const manual = $('#v-vehicle').value === 'manual';
+  $('#km-entry').hidden = manual;
+  $('#v-amount-display').hidden = manual;
+  $('#manual-entry').hidden = !manual;
+  $('#rate-note').hidden = manual;
+  $('#amount-label').htmlFor = manual ? 'v-amount-manual' : 'v-vehicle';
+  $('#v-km').disabled = manual;
+  recalc();
+}
+
+function recalc() {
+  const vehicle = $('#v-vehicle').value;
+  const rate = vehicle === 'Car' ? 8 : vehicle === 'Bike' ? 3 : 0;
+  $('#rate-note').textContent = rate ? 'Rate: ₹' + rate + '/km · Automatically calculated' : 'Select a vehicle · Bike ₹3/km · Car ₹8/km';
+  const km = $('#v-km').valueAsNumber;
+  const amount = Math.round(km * rate * 100) / 100;
+  vSt.calcAmount = amount > 0 && Number.isFinite(amount) ? amount : 0;
+  $('#v-amount-display').textContent = money(vSt.calcAmount);
+  clearRowErr('row-amount');
+}
+
+/* ── Bill dropdown change ── */
+function onBillSelChange() {
+  const val = $('#v-bill-sel').value;
+  vSt.billAvailable = val === 'yes' ? true : val === 'no' ? false : null;
+  $('#row-proof').hidden = val !== 'yes';
+  if (val !== 'yes') removeBill();
+  clearRowErr('row-proof');
+  clearRowErr('row-bill');
+  hideErrId('err-bill-upload');
+}
+
+/* ── Bill upload ── */
+async function handleBillUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  removeBill();
+  const allowed = ['application/pdf','image/jpeg','image/png'];
+  if (!/\.(pdf|jpe?g|png)$/i.test(file.name) || !allowed.includes(file.type)) { toast('Only PDF, JPG and PNG files are allowed','err'); input.value=''; return; }
+  if (file.size > 10*1024*1024) { toast('File is too large (max 10 MB)','err'); input.value=''; return; }
+  const upload = vSt.upload = Symbol();
+  $('#v-upload-btn').textContent = 'Uploading…';
+  $('#v-upload-btn').disabled = true;
+  try {
+    const fd = new FormData();
+    fd.append('bill', file);
+    const { data } = await api('vouchers/upload-bill','POST',fd);
+    if (upload !== vSt.upload) return;
+    vSt.billPath = data.bill_path;
+    vSt.billFilename = data.bill_filename;
+    $('#bill-pill-name').textContent = data.bill_filename;
+    $('#bill-pill').style.display = 'inline-flex';
+    clearRowErr('row-proof');
+    toast('Bill uploaded');
+  } catch(err) {
+    if (upload === vSt.upload) toast(err.message, 'err');
+  } finally {
+    if (upload !== vSt.upload) return;
+    vSt.upload = null;
+    $('#v-upload-btn').textContent = 'Upload Bill';
+    $('#v-upload-btn').disabled = false;
+    input.value = '';
+  }
+}
+
+function removeBill() {
+  vSt.upload = null;
+  $('#v-bill-file').value = '';
+  $('#v-upload-btn').disabled = false;
+  $('#v-upload-btn').textContent = 'Upload Bill';
+  vSt.billPath = vSt.billFilename = null;
+  $('#bill-pill').style.display = 'none';
+  $('#bill-pill-name').textContent = '';
+}
+
+/* ── Validation ── */
+function setRowErr(rowId, errId) {
+  const row = $('#' + rowId);
+  if (row) row.classList.add('row-invalid');
+  if (errId) showErrId(errId);
+}
+function clearRowErr(rowId) {
+  const row = $('#' + rowId);
+  if (!row) return;
+  row.classList.remove('row-invalid');
+  row.querySelectorAll('.vf-err').forEach(el => el.style.display='none');
+}
+function showErrId(id) { const el = $('#'+id); if(el) el.style.display='block'; }
+function hideErrId(id) { const el = $('#'+id); if(el) el.style.display='none'; }
+
+function validateVForm() {
+  let ok = true;
+  for (const field of ['employee','code']) {
+    clearRowErr('row-' + field);
+    if (!$('#v-' + field).value.trim()) {
+      setRowErr('row-' + field, 'err-' + field);
+      ok = false;
+    }
+  }
+  // Clear all errors first
+  ['row-date','row-head','row-bill','row-project','row-desc','row-proof','row-amount']
+    .forEach(r => clearRowErr(r));
+  ['err-date','err-head','err-bill','err-bill-upload','err-project','err-desc','err-vehicle','err-km','err-amount']
+    .forEach(e => hideErrId(e));
+
+  // Date
+  if (!$('#v-date').value) { setRowErr('row-date','err-date'); ok=false; }
+
+  // Expense head
+  if (!$('#v-head').value) { setRowErr('row-head','err-head'); ok=false; }
+
+  // Bill
+  if (vSt.billAvailable === null) { setRowErr('row-bill','err-bill'); ok=false; }
+  else if (vSt.billAvailable && (!vSt.billPath || vSt.upload)) { setRowErr('row-proof','err-bill-upload'); ok=false; }
+
+  // Project
+  if (!$('#v-project').value.trim()) { setRowErr('row-project','err-project'); ok=false; }
+
+  // Description
+  if (!$('#v-desc').value.trim()) { setRowErr('row-desc','err-desc'); ok=false; }
+
+  if ($('#v-vehicle').value !== 'manual') {
+    recalc();
+    if (!$('#v-vehicle').value) { setRowErr('row-amount','err-vehicle'); ok=false; }
+    else if (!vSt.calcAmount) { setRowErr('row-amount','err-km'); ok=false; }
+  } else if ($('#v-head').value) {
+    // Manual amount for other categories
+    const amt = parseFloat($('#v-amount-manual').value);
+    if (!(amt > 0) || !$('#v-amount-manual').validity.valid) { setRowErr('row-amount','err-amount'); ok=false; }
+  }
+
+  return ok;
+}
+
+/* ── Collect data ── */
+function collectForm() {
+  const manual = $('#v-vehicle').value === 'manual';
+  return {
+    date:          $('#v-date').value,
+    dcr_id:        vSt.dcrId,
+    employee:      $('#v-employee').value.trim(),
+    employee_code: $('#v-code').value.trim(),
+    expense_head:  $('#v-head').value,
+    bill_available: vSt.billAvailable ? 'true' : 'false',
+    bill_path:      vSt.billPath || '',
+    bill_filename:  vSt.billFilename || '',
+    project_name:   $('#v-project').value.trim(),
+    description:    $('#v-desc').value.trim(),
+    vehicle_type:   manual ? '' : $('#v-vehicle').value,
+    distance_km:    manual ? '' : $('#v-km').value,
+    amount:         manual ? $('#v-amount-manual').value : '',
+    type:           'Payment',
+    action:         'submit',
+  };
+}
+
+/* ── Submit ── */
+async function submitVoucher() {
+  if (!vSt.dcrId) return checkVoucherDcr();
+  $('#v-form-err').textContent = '';
+  $('#v-success').style.display = 'none';
+  if (!validateVForm()) {
+    $('#v-form-err').textContent = 'Please complete all required fields above.';
+    return;
+  }
+  if (vSt.submitting) return;
+  vSt.submitting = true;
+  $('#v-form').inert = true;
+  const btn = $('#btn-submit');
+  btn.disabled = true;
+  btn.textContent = 'Submitting…';
+  try {
+    const { data } = await api('expense-vouchers','POST', collectForm());
+    // Show success
+    const s = $('#v-success');
+    s.textContent = `✅ Voucher submitted successfully! Voucher No.: ${data.number}`;
+    doReset();
+    s.style.display = 'block';
+    showVidBar(data);
+    $('#voucher-pdf').click();
+    loadVStats();
+    loadVRecords();
+    toast(`Voucher ${data.number} submitted!`);
+  } catch(err) {
+    $('#v-form-err').textContent = err.message;
+    checkVoucherDcr();
+    toast(err.message,'err');
+  } finally {
+    if ($('#v-form')) $('#v-form').inert = false;
+    vSt.submitting = false;
+    btn.disabled = !vSt.dcrId;
+    btn.textContent = 'Submit';
+  }
+}
+
+/* ── Update (edit mode) ── */
+async function updateVoucher() {
+  if (!vSt.dcrId) return checkVoucherDcr();
+  $('#v-form-err').textContent = '';
+  if (!validateVForm()) { $('#v-form-err').textContent = 'Please complete all required fields above.'; return; }
+  if (vSt.submitting) return;
+  vSt.submitting = true;
+  $('#v-form').inert = true;
+  const btn = $('#btn-update');
+  btn.disabled = true; btn.textContent = 'Saving…';
+  try {
+    const { data } = await api(`expense-vouchers/${vSt.editId}`,'PUT', collectForm());
+    showVidBar(data);
+    toast(`Voucher ${data.number} updated!`);
+    loadVStats(); loadVRecords();
+  } catch(err) {
+    $('#v-form-err').textContent = err.message; toast(err.message,'err');
+    checkVoucherDcr();
+  } finally {
+    if ($('#v-form')) $('#v-form').inert = false;
+    vSt.submitting = false; btn.disabled = !vSt.dcrId; btn.textContent = 'Update Voucher';
+  }
+}
+
+function showVidBar(data) {
+  const bar = $('#vid-bar'); if(!bar) return;
+  $('#voucher-pdf').href = '/api/expense-vouchers/' + encodeURIComponent(data.id || data._id) + '/pdf';
+  bar.style.display = 'flex';
+  $('#vid-num').textContent = data.number;
+  $('#vid-status').innerHTML = `<span class="badge ${badgeClass(data.approval_status)}">${esc(data.approval_status)}</span>`;
+}
+
+/* ── Reset ── */
+
+function doReset() {
+  removeBill();
+  for (const field of ['employee','code']) {
+    $('#v-' + field).value = '';
+    clearRowErr('row-' + field);
+  }
+  $('#vid-bar').style.display = 'none';
+  vSt.billAvailable = null;
+
+
+  // Fields
+  $('#v-date').value    = todayISO();
+  $('#v-head').value    = '';
+  $('#v-bill-sel').value= '';
+  $('#v-project').value = '';
+  $('#v-desc').value    = '';
+  $('#v-vehicle').value = '';
+  $('#v-km').value      = '';
+  $('#v-amount-manual').value = '';
+  $('#row-proof').hidden = true;
+  onHeadChange();
+  checkVoucherDcr();
+
+  // Errors
+  ['row-date','row-head','row-bill','row-project','row-desc','row-proof','row-amount']
+    .forEach(r => clearRowErr(r));
+  ['err-date','err-head','err-bill','err-bill-upload','err-project','err-desc','err-vehicle','err-km','err-amount']
+    .forEach(e => hideErrId(e));
+  $('#v-form-err').textContent = '';
+  $('#v-success').style.display = 'none';
+}
+
+/* ── Edit mode (from records) ── */
+async function editVoucher(id) {
+  try {
+    const { data:r } = await api(`expense-vouchers/${id}`);
+    doReset();
+    vSt.mode   = 'edit';
+    vSt.editId = r.id || r._id;
+    vSt.expenseHead    = r.expense_head || '';
+    vSt.billAvailable  = r.bill_available;
+    vSt.billPath       = r.bill_path || null;
+    vSt.billFilename   = r.bill_filename || null;
+    vSt.calcAmount     = r.calculated_amount || 0;
+
+    const s = (elId,val) => { const el=$('#'+elId); if(el) el.value=val||''; };
+    s('v-date',    r.date);
+    s('v-employee', r.employee);
+    s('v-code', r.employee_code);
+    s('v-head',    r.expense_head);
+    s('v-bill-sel',r.bill_available ? 'yes' : 'no');
+    s('v-project', r.project_name);
+    s('v-desc',    r.description);
+    const manual = !r.distance_km && r.expense_head !== CONVEYANCE_HEAD;
+    s('v-vehicle', manual ? 'manual' : r.vehicle_type);
+    s('v-km',      r.distance_km);
+
+    // Trigger head logic
+    onHeadChange();
+    checkVoucherDcr();
+
+    // Bill UI
+    $('#row-proof').hidden = !r.bill_available;
+    if (r.bill_available && r.bill_path) {
+      $('#bill-pill-name').textContent = r.bill_filename || 'bill';
+      $('#bill-pill').style.display = 'inline-flex';
+    }
+
+    // Amount
+    if (manual) {
+      $('#v-amount-manual').value = r.amount || '';
+    }
+
+
+    // Switch buttons
+    $('#btn-submit').style.display = 'none';
+    $('#btn-reset').style.display  = 'none';
+    $('#btn-update').style.display = '';
+    $('#btn-cancel').style.display = '';
+
+    // Show voucher ID
+    showVidBar(r);
+
+    // Switch to form tab
+    $$('.vtab-btn').forEach(b => b.classList.remove('active'));
+    $$('.vtab-pane').forEach(p => p.classList.remove('show'));
+    document.querySelector('[data-tab="form"]').classList.add('active');
+    $('#vtab-form').classList.add('show');
+    toast('Voucher loaded for editing');
+  } catch(err) { toast(err.message,'err'); }
+}
+
+function cancelEdit() {
+  vSt.mode = 'new'; vSt.editId = null;
+  $('#btn-submit').style.display = '';
+  $('#btn-reset').style.display  = '';
+  $('#btn-update').style.display = 'none';
+  $('#btn-cancel').style.display = 'none';
+  $('#vid-bar').style.display    = 'none';
+  doReset();
+}
+
+/* ── Stats ── */
+async function loadVStats() {
+  try {
+    const { data, meta } = await api('expense-vouchers?limit=500');
+    const c = { Draft:0, Submitted:0, 'Pending Approval':0, Approved:0, Rejected:0 };
+    let totalAmt=0, appAmt=0;
+    data.forEach(v => {
+      c[v.approval_status] = (c[v.approval_status]||0)+1;
+      totalAmt += v.amount||0;
+      if (v.approval_status==='Approved') appAmt += v.amount||0;
+    });
+    const strip = $('#v-stats'); if(!strip) return;
+    strip.innerHTML = `
+      <div class="stat-card"><div class="s-label">Total</div><div class="s-val">${meta.total}</div></div>
+      <div class="stat-card"><div class="s-label">Draft</div><div class="s-val">${c.Draft}</div></div>
+      <div class="stat-card"><div class="s-label">Submitted</div><div class="s-val">${c.Submitted+(c['Pending Approval']||0)}</div></div>
+      <div class="stat-card"><div class="s-label">Approved</div><div class="s-val">${c.Approved}</div></div>
+      <div class="stat-card"><div class="s-label">Rejected</div><div class="s-val">${c.Rejected}</div></div>
+      <div class="stat-card"><div class="s-label">Total Amt</div><div class="s-val" style="font-size:14px">${money(totalAmt)}</div></div>
+      <div class="stat-card"><div class="s-label">Approved Amt</div><div class="s-val" style="font-size:14px;color:#0a5c2e">${money(appAmt)}</div></div>`;
+  } catch(e) {}
+}
+
+/* ── Records panel ── */
+function buildRecordsPanel() {
+  return `
+    <div class="filter-bar">
+      <input type="text" id="vr-search" placeholder="Search vouchers…">
+      <select id="vr-status">
+        <option value="">All Statuses</option>
+        ${APPROVAL_STATUSES.map(s=>`<option value="${s}">${s}</option>`).join('')}
+      </select>
+      <select id="vr-head">
+        <option value="">All Categories</option>
+        ${EXPENSE_HEADS.map(h=>`<option value="${h}">${h}</option>`).join('')}
+      </select>
+      <label style="font-size:12px;color:var(--ink2)">From <input type="date" id="vr-from" style="margin-left:4px"></label>
+      <label style="font-size:12px;color:var(--ink2)">To   <input type="date" id="vr-to"   style="margin-left:4px"></label>
+      <button class="btn-primary" onclick="loadVRecords()">🔄 Refresh</button>
+    </div>
+    <div id="v-records-list"></div>`;
+}
+
+let vrQuery={ page:1, limit:10 };
+let vrLatest=0;
+async function loadVRecords() {
+  const qs = id => { const el=$('#'+id); return el?el.value:''; };
+  vrQuery.search          = qs('vr-search');
+  vrQuery.approval_status = qs('vr-status');
+  vrQuery.expense_head    = qs('vr-head');
+  vrQuery.from            = qs('vr-from');
+  vrQuery.to              = qs('vr-to');
+  if (!$('#vr-search')?._vl) {
+    ['vr-search','vr-status','vr-head','vr-from','vr-to'].forEach(id=>{
+      const el=$('#'+id); if(!el) return;
+      el._vl=true;
+      el.addEventListener('change',()=>{ vrQuery.page=1; loadVRecords(); });
+      el.addEventListener('input', ()=>{ vrQuery.page=1; loadVRecords(); });
+    });
+  }
+  const req=++vrLatest;
+  const params=new URLSearchParams();
+  for(const[k,v] of Object.entries(vrQuery)) if(v!==''&&v!==undefined) params.set(k,v);
+  const c=$('#v-records-list'); if(!c) return;
+  c.innerHTML='<p style="color:var(--ink2);padding:12px">Loading…</p>';
+  try {
+    const { data, meta } = await api(`expense-vouchers?${params}`);
+    if(req!==vrLatest) return;
+    const last=Math.max(1,Math.ceil(meta.total/meta.limit));
+    const rows=data.map(r=>`
+      <tr>
+        <td><strong>${esc(r.number)}</strong></td>
+        <td>${esc(r.date)}</td>
+        <td>${esc(r.expense_head||'—')}</td>
+        <td>${esc(r.project_name||'—')}</td>
+        <td class="num">${money(r.amount)}</td>
+        <td>${r.bill_path?`<a href="${esc(r.bill_path)}" target="_blank" style="color:var(--brand)">📄 View</a>`:'—'}</td>
+        <td><span class="badge ${badgeClass(r.approval_status)}">${esc(r.approval_status)}</span></td>
+        <td><div class="td-actions">
+          <button class="btn-secondary" onclick="viewVoucher('${r.id}')">👁 View</button>
+          <a href="/api/expense-vouchers/${encodeURIComponent(r.id)}/pdf" download>PDF</a>
+          ${['Draft','Submitted','Pending Approval'].includes(r.approval_status)?`<button class="btn-secondary" onclick="editVoucher('${r.id}')">✏️ Edit</button>`:''}
+          ${['Submitted','Pending Approval'].includes(r.approval_status)?`<button class="btn-success" onclick="approveV('${r.id}')">✓</button><button class="btn-danger" onclick="rejectV('${r.id}')">✗</button>`:''}
+          <button class="btn-secondary" style="color:#dc3545" onclick="deleteV('${r.id}')">🗑</button>
+        </div></td>
+      </tr>`).join('')||`<tr class="empty-row"><td colspan="8">No vouchers found.</td></tr>`;
+    c.innerHTML=`
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Voucher No.</th><th>Date</th><th>Category</th><th>Project</th><th class="num">Amount</th><th>Bill</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+      <div class="pager">
+        <button class="btn-secondary" ${meta.page<=1?'disabled':''} onclick="vrQuery.page--;loadVRecords()">← Prev</button>
+        <span>Page ${meta.page} of ${last} &nbsp;·&nbsp; ${meta.total} voucher${meta.total!==1?'s':''}</span>
+        <button class="btn-secondary" ${meta.page>=last?'disabled':''} onclick="vrQuery.page++;loadVRecords()">Next →</button>
+      </div>`;
+  } catch(err) { if(c) c.innerHTML=`<p style="color:#dc3545;padding:12px">${esc(err.message)}</p>`; }
+}
+
+/* ── View dialog ── */
+let vDlg;
+function getVDlg() {
+  if (!vDlg) { vDlg=document.createElement('dialog'); vDlg.className='wide'; document.body.appendChild(vDlg); }
+  return vDlg;
+}
+async function viewVoucher(id) {
+  try {
+    const { data:r } = await api(`expense-vouchers/${id}`);
+    const row=(l,v)=>v?`<dt>${esc(l)}</dt><dd>${esc(v)}</dd>`:'';
+    const dlg=getVDlg();
+    const tl=(r.approval_history||[]).map(e=>`<li><div class="dot"></div><div class="tl-info"><span class="tl-action">${esc(e.action)}</span><div class="tl-meta">${esc(e.by)} · ${fmtDT(e.at)}${e.note?` · "${esc(e.note)}"`:''}</div></div></li>`).join('');
+    dlg.innerHTML=`
+      <div class="dlg-head">
+        <h2>🧾 ${esc(r.number)}</h2>
+        <span class="badge ${badgeClass(r.approval_status)}" style="margin-left:8px">${esc(r.approval_status)}</span>
+        <button class="dlg-close" onclick="this.closest('dialog').close()">×</button>
+      </div>
+      <div class="dlg-body">
+        <dl class="detail-grid">
+          ${row('Voucher No.',r.number)}${row('Date',fmtDate(r.date))}
+          ${row('Category',r.expense_head)}${row('Project',r.project_name)}
+          ${row('Description',r.description)}${row('Amount',money(r.amount))}
+          ${r.vehicle_type?row('Vehicle',r.vehicle_type):''}
+          ${r.distance_km?row('Distance',r.distance_km+' KM'):''}
+          ${r.calculated_amount?row('Calc. Amt',money(r.calculated_amount)):''}
+          ${row('Bill',r.bill_available?'Yes':'No')}
+          ${r.rejection_reason?row('Rejection',r.rejection_reason):''}
+          ${row('Created',fmtDT(r.created_at))}${row('Updated',fmtDT(r.updated_at))}
+        </dl>
+        ${r.bill_path?`<div class="mt16"><strong>Bill:</strong> <a href="${esc(r.bill_path)}" target="_blank" style="color:var(--brand)">${esc(r.bill_filename||'View Bill')}</a></div>`:''}
+        ${tl?`<div style="margin-top:14px;font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--brand)">Approval History</div><ul class="timeline" style="margin-top:8px">${tl}</ul>`:''}
+        ${['Submitted','Pending Approval'].includes(r.approval_status)?`
+        <div class="approval-panel">
+          <h4>⚡ Manager Action</h4>
+          <div class="ap-grid">
+            <div class="ap-field"><label>Manager Name</label><input id="dlg-mgr" value="${esc(r.manager_name||'')}"></div>
+            <div class="ap-field"><label>Note / Rejection Reason</label><input id="dlg-note" placeholder="Optional"></div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px">
+            <button class="btn-success" onclick="approveVDlg('${r.id||r._id}')">✓ Approve</button>
+            <button class="btn-danger"  onclick="rejectVDlg('${r.id||r._id}')">✗ Reject</button>
+          </div>
+        </div>`:''}
+      </div>
+      <div class="dlg-foot">
+        <button class="btn-secondary" onclick="this.closest('dialog').close()">Close</button>
+        ${['Draft','Submitted','Pending Approval'].includes(r.approval_status)?`<button class="btn-primary" onclick="this.closest('dialog').close();editVoucher('${r.id||r._id}')">✏️ Edit</button>`:''}
+      </div>`;
+    dlg.showModal();
+  } catch(err) { toast(err.message,'err'); }
+}
+
+async function approveV(id) {
+  const mgr=prompt('Manager name:',''); if(mgr===null) return;
+  try { await api(`expense-vouchers/${id}/approve`,'POST',{manager_name:mgr}); toast('Approved ✓'); loadVRecords(); loadVStats(); }
+  catch(err) { toast(err.message,'err'); }
+}
+async function rejectV(id) {
+  const mgr=prompt('Manager name:',''); if(mgr===null) return;
+  const reason=prompt('Rejection reason (required):'); if(!reason?.trim()) { toast('Reason required','err'); return; }
+  try { await api(`expense-vouchers/${id}/reject`,'POST',{manager_name:mgr,reason}); toast('Rejected'); loadVRecords(); loadVStats(); }
+  catch(err) { toast(err.message,'err'); }
+}
+async function approveVDlg(id) {
+  const mgr=($('#dlg-mgr')||{}).value||'';
+  const note=($('#dlg-note')||{}).value||'';
+  try { await api(`expense-vouchers/${id}/approve`,'POST',{manager_name:mgr,note}); toast('Approved ✓'); getVDlg().close(); loadVRecords(); loadVStats(); }
+  catch(err) { toast(err.message,'err'); }
+}
+async function rejectVDlg(id) {
+  const mgr=($('#dlg-mgr')||{}).value||'';
+  const reason=($('#dlg-note')||{}).value||'';
+  if(!reason.trim()) { toast('Enter rejection reason in Note field','err'); return; }
+  try { await api(`expense-vouchers/${id}/reject`,'POST',{manager_name:mgr,reason}); toast('Rejected'); getVDlg().close(); loadVRecords(); loadVStats(); }
+  catch(err) { toast(err.message,'err'); }
+}
+async function deleteV(id) {
+  if(!confirm('Permanently delete this voucher? This cannot be undone.')) return;
+  try { await api(`vouchers/${id}/delete`,'DELETE'); toast('Deleted'); loadVRecords(); loadVStats(); }
+  catch(err) { toast(err.message,'err'); }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   BOOTSTRAP
+═══════════════════════════════════════════════════════════*/
+show();
+</script>
+</body>
+</html>
