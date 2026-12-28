@@ -6,11 +6,9 @@ const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://localhost:27017/dcr-ap
 
 mongoose.connect(MONGODB_URI)
   .then(() => {
-    mongoose.connectionError = null;
     console.log('MongoDB connected:', MONGODB_URI);
   })
   .catch(err => {
-    mongoose.connectionError = err;
     console.error('MongoDB connection error:', err.message);
     if (!process.env.AWS_LAMBDA_FUNCTION_NAME) process.exit(1);
   });
