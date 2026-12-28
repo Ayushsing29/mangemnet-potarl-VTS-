@@ -205,6 +205,13 @@ app.get('/api/auth/session', (req, res) => {
   res.json({ success: true, user: req.session.user });
 });
 
+app.get('/api/db-status', requireAuth, (req, res) => {
+  res.json({
+    readyState: mongoose.connection.readyState,
+    error: mongoose.connectionError?.message || null,
+  });
+});
+
 app.post('/api/auth/logout', requireAuth, (req, res) => {
   req.session.destroy((err) => {
     if (err) return res.sendStatus(500);
