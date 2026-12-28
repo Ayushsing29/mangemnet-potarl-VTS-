@@ -925,11 +925,21 @@ app.use((err, req, res, next) => {
 // ── Start ──────────────────────────────────────────────────────────────────
 const PORT = process.env.PORT || 3000;
 
-mongoose.connection.once('open', async () => {
+async function initializeDatabase() {
   await Promise.all([EngineerAccount.init(), Planning.init()]);
   await EngineerAccount.collection.createIndex({ employee_code: 1 }, {
     name: 'unique_employee_code_ci', unique: true, collation: employeeCollation
   });
   await seedIfEmpty();
-  app.listen(PORT, '0.0.0.0', () => console.log(`Listening on port ${PORT}`));
-});
+}
+
+if (require.main === module) {
+  mongoose.connection.once('open', async () => {
+    await initializeDatabase();
+    app.listen(PORT, '0.0.0.0', () => console.log(`Listening on port ${PORT}`));
+  });
+} else {
+  mongoose.connection.once('open', initializeDatabase);
+}
+
+module.exports = app;
