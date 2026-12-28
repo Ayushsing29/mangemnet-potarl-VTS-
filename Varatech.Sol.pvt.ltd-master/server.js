@@ -931,5 +931,5 @@ mongoose.connection.once('open', async () => {
     name: 'unique_employee_code_ci', unique: true, collation: employeeCollation
   });
   await seedIfEmpty();
-  app.listen(PORT, '127.0.0.1', () => console.log(`Open http://localhost:${PORT}`));
+  app.listen(PORT, '0.0.0.0', () => console.log(`Listening on port ${PORT}`));
 });
