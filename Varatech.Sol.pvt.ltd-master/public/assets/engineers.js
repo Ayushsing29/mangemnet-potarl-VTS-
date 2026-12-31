@@ -18,21 +18,37 @@ async function renderEngineers() {
       <input id="find-engineer" type="search" aria-label="Search engineers" placeholder="Search by name, code or ID">
     </div>
     <div style="overflow:auto">
-      <table id="engineer-table"><thead><tr><th>Employee name</th><th>Employee code</th><th>User ID</th></tr></thead>
+      <table id="engineer-table"><thead><tr><th>Employee name</th><th>Employee code</th><th>User ID</th><th>Action</th></tr></thead>
       <tbody></tbody></table>
-    </div>`;
+    </div>
+    <dialog id="reset-password-dialog">
+      <form id="reset-password-form" method="dialog">
+        <h2>Forgot password</h2>
+        <p id="reset-password-user"></p>
+        <label>New password<input id="reset-password" name="password" type="password" minlength="10" autocomplete="new-password" required></label>
+        <label>Confirm password<input id="reset-password-confirm" name="confirm" type="password" minlength="10" autocomplete="new-password" required></label>
+        <span role="alert" id="reset-password-error"></span>
+        <div class="reset-actions"><button type="button" id="reset-password-cancel">Cancel</button><button class="btn-primary" type="submit">Reset password</button></div>
+      </form>
+    </dialog>`;
   const form = $('#new-engineer');
   const error = $('#engineer-error');
   const search = $('#find-engineer');
   const body = $('#engineer-table tbody');
+  const resetDialog = $('#reset-password-dialog');
+  const resetForm = $('#reset-password-form');
+  const resetUser = $('#reset-password-user');
+  const resetError = $('#reset-password-error');
+  let resetUserid = '';
   let people = [];
   function draw() {
     const term = search.value.trim().toLowerCase();
     const matches = people.filter(person => [person.name, person.employee_code, person.userid]
       .some(value => value.toLowerCase().includes(term)));
     body.innerHTML = matches.map(person => `<tr><td>${esc(person.name)}</td>
-      <td>${esc(person.employee_code)}</td><td>${esc(person.userid)}</td></tr>`).join('')
-      || '<tr><td colspan="3">No matching engineers.</td></tr>';
+      <td>${esc(person.employee_code)}</td><td>${esc(person.userid)}</td>
+      <td><button type="button" class="forgot-password" data-userid="${esc(person.userid)}"${person.configured ? ' disabled title="Configured accounts must be changed in environment configuration"' : ''}>Forgot password</button></td></tr>`).join('')
+      || '<tr><td colspan="4">No matching engineers.</td></tr>';
   }
   search.oninput = draw;
   form.onsubmit = async event => {
@@ -51,6 +67,38 @@ async function renderEngineers() {
       error.textContent = err.message;
     } finally {
       button.disabled = false;
+    }
+  };
+  body.onclick = event => {
+    const button = event.target.closest('.forgot-password');
+    if (!button || button.disabled) return;
+    resetUserid = button.dataset.userid;
+    resetUser.textContent = 'Set a new password for ' + resetUserid + '.';
+    resetError.textContent = '';
+    resetForm.reset();
+    resetDialog.showModal();
+    $('#reset-password').focus();
+  };
+  $('#reset-password-cancel').onclick = () => resetDialog.close();
+  resetForm.onsubmit = async event => {
+    event.preventDefault();
+    const password = $('#reset-password').value;
+    const confirm = $('#reset-password-confirm').value;
+    resetError.textContent = '';
+    if (password !== confirm) {
+      resetError.textContent = 'Passwords do not match.';
+      return;
+    }
+    const submit = resetForm.querySelector('[type="submit"]');
+    submit.disabled = true;
+    try {
+      await api('engineers/' + encodeURIComponent(resetUserid) + '/password', 'PATCH', { password });
+      resetDialog.close();
+      toast('Password reset for ' + resetUserid);
+    } catch (err) {
+      resetError.textContent = err.message;
+    } finally {
+      submit.disabled = false;
     }
   };
   const button = form.querySelector('button');

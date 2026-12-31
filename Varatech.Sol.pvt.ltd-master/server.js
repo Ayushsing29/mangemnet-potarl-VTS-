@@ -355,7 +355,8 @@ app.use('/api', requireRole(['admin']));
 
 async function employeeDirectory() {
   const registered = await EngineerAccount.find().select('name userid employee_code -_id').lean();
-  const configured = configuredEngineers.map(({ name, userid, employee_code }) => ({ name, userid, employee_code }));
+  const configured = configuredEngineers.map(({ name, userid, employee_code }) =>
+    ({ name, userid, employee_code, configured: true }));
   return [...configured, ...registered].sort((a, b) => a.name.localeCompare(b.name));
 }
 
@@ -395,6 +396,22 @@ app.post('/api/engineers', wrap(async (req, res) => {
     if (error.code === 11000) throw fail(409, 'This employee code or user ID is already assigned.');
     throw error;
   }
+}));
+
+app.patch('/api/engineers/:userid/password', wrap(async (req, res) => {
+  const id = String(req.params.userid || '').trim().toLowerCase();
+  const { password } = req.body || {};
+  if (!/^[a-z0-9_.-]{1,40}$/.test(id))
+    throw fail(400, 'Enter a valid user ID.');
+  if (typeof password !== 'string' || password.trim().length < 10 || bcrypt.truncates(password))
+    throw fail(400, 'Use at least 10 characters and at most 72 bytes for the password.');
+  if (configuredIds.has(id))
+    throw fail(400, 'Configured engineer passwords must be changed in the environment configuration.');
+  const account = await EngineerAccount.findOne({ userid: id }).select('+password');
+  if (!account) throw fail(404, 'Engineer account not found.');
+  account.password = await bcrypt.hash(password, 12);
+  await account.save();
+  ok(res, { userid: id });
 }));
 
 engineer.get('/form-options', (req, res) => {
