@@ -252,7 +252,7 @@ app.get('/', (req, res) => {
 
 
 // ── File upload setup ──────────────────────────────────────────────────────
-const uploadDir = process.env.AWS_LAMBDA_FUNCTION_NAME
+const uploadDir = process.env.VERCEL || process.env.AWS_LAMBDA_FUNCTION_NAME
   ? '/tmp/uploads'
   : path.join(__dirname, 'public', 'uploads');
 app.use('/uploads', requireRole(['admin']), express.static(uploadDir));
