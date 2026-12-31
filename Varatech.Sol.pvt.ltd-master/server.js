@@ -69,7 +69,7 @@ function seedUsers() {
 }
 seedUsers();
 const { mongoose } = require('./mongoose');
-const EngineerAccount = mongoose.model('EngineerAccount', new mongoose.Schema({
+const EngineerAccount = mongoose.models.EngineerAccount || mongoose.model('EngineerAccount', new mongoose.Schema({
   userid: { type: String, required: true, unique: true, lowercase: true },
   name: { type: String, required: true },
   employee_code: { type: String, required: true, unique: true },
